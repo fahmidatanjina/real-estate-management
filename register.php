@@ -7,6 +7,19 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     try {
         $stmt = $pdo->prepare("INSERT INTO users (name,email,password,phone) VALUES (?,?,?,?)");
         $stmt->execute([$name,$email,$password,$phone]);
+
+        // Send notification to all admins
+        $admins = $pdo->query("SELECT id FROM users WHERE role='admin'")->fetchAll();
+        foreach($admins as $admin){
+            $notif = $pdo->prepare("INSERT INTO notifications (user_id, title, message, type) VALUES (?,?,?,?)");
+            $notif->execute([
+                $admin['id'],
+                "New User Registered!",
+                $name." has registered with email: ".$email,
+                'register'
+            ]);
+        }
+
         header('Location: login.php?success=1');
         exit;
     } catch(PDOException $e){

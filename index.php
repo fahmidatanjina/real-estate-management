@@ -53,6 +53,7 @@
                 <?php if($_SESSION['user_role'] == 'admin'): ?>
                 <li class="nav-item"><a class="nav-link" href="admin/index.php"><i class="fas fa-cog me-1"></i>Admin</a></li>
                 <?php endif; ?>
+                <li class="nav-item"><a class="nav-link" href="profile.php"><i class="fas fa-user me-1"></i>Profile</a></li>
                 <li class="nav-item"><a class="nav-link" href="logout.php"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
                 <?php else: ?>
                 <li class="nav-item ms-2"><a class="nav-link" href="login.php">Login</a></li>
@@ -255,19 +256,57 @@ $available = $pdo->query("SELECT COUNT(*) FROM properties WHERE status='availabl
     </div>
 </div>
 
+<!-- Back to Top Button -->
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" 
+        id="backToTop"
+        style="position:fixed;bottom:30px;right:30px;display:none;z-index:999;" 
+        class="btn btn-primary rounded-circle shadow" 
+        title="Back to top">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
 <!-- Footer -->
-<footer class="bg-black text-white py-4">
-    <div class="container text-center">
-        <p class="mb-0">&copy; 2026 RealEstate Management System. All rights reserved.</p>
-        <div class="mt-2">
-            <a href="index.php" class="text-muted me-3 text-decoration-none">Home</a>
-            <a href="properties.php" class="text-muted me-3 text-decoration-none">Properties</a>
-            <a href="about.php" class="text-muted me-3 text-decoration-none">About</a>
-            <a href="contact.php" class="text-muted text-decoration-none">Contact</a>
+<footer class="bg-black text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold mb-3">🏠 RealEstate</h5>
+                <p class="text-muted">Your trusted partner in finding the perfect property. Buy, sell or rent with ease.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold mb-3">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="index.php" class="text-muted text-decoration-none">Home</a></li>
+                    <li><a href="properties.php" class="text-muted text-decoration-none">Properties</a></li>
+                    <li><a href="about.php" class="text-muted text-decoration-none">About</a></li>
+                    <li><a href="contact.php" class="text-muted text-decoration-none">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5 class="fw-bold mb-3">Contact Info</h5>
+                <p class="text-muted"><i class="fas fa-map-marker-alt me-2"></i>Sylhet, Bangladesh</p>
+                <p class="text-muted"><i class="fas fa-phone me-2"></i>+880 1700-000000</p>
+                <p class="text-muted"><i class="fas fa-envelope me-2"></i>info@realestate.com</p>
+            </div>
+        </div>
+        <hr class="border-secondary">
+        <div class="text-center">
+            <p class="text-muted mb-0">&copy; 2026 RealEstate Management System. All rights reserved.</p>
         </div>
     </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Back to top button
+window.onscroll = function(){
+    var btn = document.getElementById('backToTop');
+    if(document.documentElement.scrollTop > 300){
+        btn.style.display = 'block';
+    } else {
+        btn.style.display = 'none';
+    }
+};
+</script>
 </body>
 </html>

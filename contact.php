@@ -11,8 +11,36 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         $message = $_POST['message'];
         $user_id = $_SESSION['user_id'];
 
+        // Save inquiry
         $stmt = $pdo->prepare("INSERT INTO inquiries (property_id, user_id, message) VALUES (?,?,?)");
         $stmt->execute([$property_id, $user_id, $message]);
+
+        // Get user name
+        $user = $pdo->prepare("SELECT name FROM users WHERE id=?");
+        $user->execute([$user_id]);
+        $user = $user->fetch();
+
+        // Get property title
+        $property_title = "General Inquiry";
+        if($property_id){
+            $prop = $pdo->prepare("SELECT title FROM properties WHERE id=?");
+            $prop->execute([$property_id]);
+            $prop = $prop->fetch();
+            $property_title = $prop['title'] ?? "General Inquiry";
+        }
+
+        // Send notification to all admins
+        $admins = $pdo->query("SELECT id FROM users WHERE role='admin'")->fetchAll();
+        foreach($admins as $admin){
+            $notif_stmt = $pdo->prepare("INSERT INTO notifications (user_id, title, message, type) VALUES (?,?,?,?)");
+            $notif_stmt->execute([
+                $admin['id'],
+                "New Inquiry Received!",
+                $user['name']." sent an inquiry about: ".$property_title,
+                'inquiry'
+            ]);
+        }
+
         $success = "Your inquiry has been sent successfully!";
     }
 }
@@ -32,9 +60,9 @@ $properties = $pdo->query("SELECT id, title FROM properties WHERE status='availa
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="index.php">🏠 RealEstate</a>
+        <a class="navbar-brand fw-bold" href="index.php">🏠 RealEstate</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -46,9 +74,25 @@ $properties = $pdo->query("SELECT id, title FROM properties WHERE status='availa
                 <li class="nav-item"><a class="nav-link active" href="contact.php">Contact</a></li>
                 <?php if(isset($_SESSION['user_id'])): ?>
                 <?php if($_SESSION['user_role'] == 'admin'): ?>
-                <li class="nav-item"><a class="nav-link" href="admin/index.php">Admin Panel</a></li>
+                <li class="nav-item"><a class="nav-link" href="admin/index.php">Admin</a></li>
                 <?php endif; ?>
-                <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
+                <li class="nav-item"><a class="nav-link" href="profile.php"><i class="fas fa-user me-1"></i>Profile</a></li>
+                <li class="nav-item"><a class="nav-link" href="notifications.php"><i class="fas fa-bell me-1"></i>Notifications</a></li>
+                <li class="nav-item">
+    <a class="nav-link" href="notifications.php">
+        <i class="fas fa-bell me-1"></i>
+        <?php
+        $notif_count = 0;
+        if(isset($_SESSION['user_id'])){
+            $n = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0");
+            $n->execute([$_SESSION['user_id']]);
+            $notif_count = $n->fetchColumn();
+        }
+        if($notif_count > 0) echo '<span class="badge bg-danger">'.$notif_count.'</span>';
+        ?>
+    </a>
+</li>
+<li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
                 <?php else: ?>
                 <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
                 <li class="nav-item"><a class="nav-link btn btn-primary text-white px-3" href="register.php">Register</a></li>
@@ -70,7 +114,7 @@ $properties = $pdo->query("SELECT id, title FROM properties WHERE status='availa
     <div class="row">
         <!-- Contact Form -->
         <div class="col-md-7">
-            <div class="card shadow">
+            <div class="card shadow border-0">
                 <div class="card-body p-4">
                     <h4 class="mb-4">📝 Send Inquiry</h4>
 
@@ -111,7 +155,7 @@ $properties = $pdo->query("SELECT id, title FROM properties WHERE status='availa
 
         <!-- Contact Info -->
         <div class="col-md-5">
-            <div class="card shadow h-100">
+            <div class="card shadow border-0 h-100">
                 <div class="card-body p-4">
                     <h4 class="mb-4">📞 Contact Information</h4>
                     <div class="d-flex align-items-center mb-4">

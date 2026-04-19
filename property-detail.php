@@ -57,7 +57,22 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
                 <?php if($_SESSION['user_role'] == 'admin'): ?>
                 <li class="nav-item"><a class="nav-link" href="admin/index.php">Admin</a></li>
                 <?php endif; ?>
-                <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
+                <li class="nav-item"><a class="nav-link" href="profile.php"><i class="fas fa-user me-1"></i>Profile</a></li>
+<li class="nav-item">
+    <a class="nav-link" href="notifications.php">
+        <i class="fas fa-bell me-1"></i>
+        <?php
+        $notif_count = 0;
+        if(isset($_SESSION['user_id'])){
+            $n = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0");
+            $n->execute([$_SESSION['user_id']]);
+            $notif_count = $n->fetchColumn();
+        }
+        if($notif_count > 0) echo '<span class="badge bg-danger">'.$notif_count.'</span>';
+        ?>
+    </a>
+</li>
+<li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
                 <?php else: ?>
                 <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
                 <li class="nav-item"><a class="nav-link btn btn-primary text-white px-3" href="register.php">Register</a></li>

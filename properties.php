@@ -28,6 +28,18 @@
                 <?php if($_SESSION['user_role'] == 'admin'): ?>
                 <li class="nav-item"><a class="nav-link" href="admin/index.php">Admin</a></li>
                 <?php endif; ?>
+                <li class="nav-item"><a class="nav-link" href="profile.php"><i class="fas fa-user me-1"></i>Profile</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" href="notifications.php">
+                        <i class="fas fa-bell me-1"></i>
+                        <?php
+                        $n = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0");
+                        $n->execute([$_SESSION['user_id']]);
+                        $nc = $n->fetchColumn();
+                        if($nc > 0) echo '<span class="badge bg-danger">'.$nc.'</span>';
+                        ?>
+                    </a>
+                </li>
                 <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
                 <?php else: ?>
                 <li class="nav-item"><a class="nav-link" href="login.php">Login</a></li>
@@ -70,7 +82,6 @@
                     <option value="commercial" <?= isset($_GET['category']) && $_GET['category']=='commercial' ? 'selected' : '' ?>>Commercial</option>
                 </select>
             </div>
-            <!-- Price Range Filter -->
             <div class="col-md-2">
                 <select name="price_range" class="form-select">
                     <option value="">All Prices</option>
@@ -125,7 +136,6 @@
         $where .= " AND status = ?";
         $params[] = $_GET['status'];
     }
-    // Price Range Filter
     if(!empty($_GET['price_range'])){
         $range = explode('-', $_GET['price_range']);
         $where .= " AND price BETWEEN ? AND ?";
@@ -147,17 +157,17 @@
     <div class="row">
         <?php if($properties): foreach($properties as $property): ?>
         <div class="col-md-4 mb-4">
-            <div class="card h-100 shadow-sm" style="border-radius:15px;overflow:hidden;transition:0.3s;" 
-                 onmouseover="this.style.transform='translateY(-5px)'" 
+            <div class="card h-100 shadow-sm" style="border-radius:15px;overflow:hidden;transition:0.3s;"
+                 onmouseover="this.style.transform='translateY(-5px)'"
                  onmouseout="this.style.transform='translateY(0)'">
                 <div style="position:relative;">
-                    <img src="<?= $property['image'] ? 'uploads/'.$property['image'] : 'images/default.jpg' ?>" 
+                    <img src="<?= $property['image'] ? 'uploads/'.$property['image'] : 'images/default.jpg' ?>"
                          class="card-img-top" style="height:220px;object-fit:cover;">
-                    <span class="badge bg-<?= $property['type']=='sale'?'danger':'success' ?>" 
+                    <span class="badge bg-<?= $property['type']=='sale'?'danger':'success' ?>"
                           style="position:absolute;top:10px;left:10px;font-size:0.85rem;padding:8px 12px;">
                         <?= $property['type'] == 'sale' ? '🏷️ For Sale' : '🔑 For Rent' ?>
                     </span>
-                    <span class="badge bg-dark" 
+                    <span class="badge bg-dark"
                           style="position:absolute;top:10px;right:10px;">
                         <?= ucfirst($property['category']) ?>
                     </span>

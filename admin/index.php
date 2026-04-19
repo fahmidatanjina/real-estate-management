@@ -1,7 +1,6 @@
 <?php
 require_once '../config.php';
 
-// Check if admin
 if(!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin'){
     header('Location: ../login.php');
     exit;
@@ -12,6 +11,11 @@ $total_properties = $pdo->query("SELECT COUNT(*) FROM properties")->fetchColumn(
 $total_users = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
 $total_inquiries = $pdo->query("SELECT COUNT(*) FROM inquiries")->fetchColumn();
 $available_properties = $pdo->query("SELECT COUNT(*) FROM properties WHERE status='available'")->fetchColumn();
+
+// Unread notifications
+$unread = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id=? AND is_read=0");
+$unread->execute([$_SESSION['user_id']]);
+$unread_count = $unread->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -40,6 +44,7 @@ $available_properties = $pdo->query("SELECT COUNT(*) FROM properties WHERE statu
         .sidebar .brand { font-size: 1.5rem; font-weight: bold; padding: 20px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
         .stat-card { border-radius: 15px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; }
         .stat-card:hover { transform: translateY(-5px); }
+        .top-bar { background: white; padding: 15px 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
     </style>
 </head>
 <body>
@@ -53,14 +58,33 @@ $available_properties = $pdo->query("SELECT COUNT(*) FROM properties WHERE statu
             <a href="users.php"><i class="fas fa-users me-2"></i> Users</a>
             <a href="inquiries.php"><i class="fas fa-envelope me-2"></i> Inquiries</a>
             <a href="agents.php"><i class="fas fa-user-tie me-2"></i> Agents</a>
+            <a href="../notifications.php">
+                <i class="fas fa-bell me-2"></i> Notifications
+                <?php if($unread_count > 0): ?>
+                <span class="badge bg-danger"><?= $unread_count ?></span>
+                <?php endif; ?>
+            </a>
             <a href="../index.php"><i class="fas fa-globe me-2"></i> View Site</a>
             <a href="../logout.php"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
         </div>
 
         <!-- Main Content -->
         <div class="col-md-10 p-4">
-            <h2 class="mb-4">📊 Dashboard</h2>
-            <p class="text-muted">Welcome, <?= $_SESSION['user_name'] ?>!</p>
+            <!-- Top Bar -->
+            <div class="top-bar mb-4 rounded-3">
+                <h4 class="mb-0">📊 Dashboard</h4>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="../notifications.php" class="btn btn-outline-primary position-relative">
+                        <i class="fas fa-bell"></i>
+                        <?php if($unread_count > 0): ?>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                            <?= $unread_count ?>
+                        </span>
+                        <?php endif; ?>
+                    </a>
+                    <span class="text-muted">Welcome, <strong><?= $_SESSION['user_name'] ?></strong>!</span>
+                </div>
+            </div>
 
             <!-- Stats Cards -->
             <div class="row mb-4">
@@ -131,7 +155,6 @@ $available_properties = $pdo->query("SELECT COUNT(*) FROM properties WHERE statu
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Property Chart
 new Chart(document.getElementById('propertyChart'), {
     type: 'doughnut',
     data: {
@@ -145,7 +168,6 @@ new Chart(document.getElementById('propertyChart'), {
     }
 });
 
-// User Chart
 new Chart(document.getElementById('userChart'), {
     type: 'bar',
     data: {
